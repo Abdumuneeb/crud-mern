@@ -11,7 +11,7 @@ const productSchema = new mongoose.Schema(
       lowercase: true,
     },
 
-    category_id: {
+    category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
       required: true,
@@ -22,7 +22,6 @@ const productSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
-    category: { type: String, required: true, trim: true },
     description: { type: String, required: true },
     price: { type: Number, required: true, min: 0 },
     stock: { type: Number, required: true, min: 0, default: 0 },
