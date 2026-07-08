@@ -1,0 +1,110 @@
+export type User = {
+  _id: string;
+  name: string;
+  email: string;
+  role?: string;
+  phone?: string;
+  isActive?: boolean;
+};
+
+export type Category = {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  isActive?: boolean;
+};
+
+export type Product = {
+  _id: string;
+  name: string;
+  slug?: string;
+  category?: Category | string;
+  category_id?: string;
+  brand?: string | null;
+  description: string;
+  price: number;
+  stock: number;
+  image: string;
+};
+
+export type CartItem = {
+  _id?: string;
+  product_id: Product | string;
+  price: number;
+  quantity: number;
+};
+
+export type Cart = {
+  _id: string;
+  user_id: string;
+  items: CartItem[];
+  totalItems: number;
+  totalAmount: number;
+};
+
+export type ShippingAddress = {
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  postalCode?: string;
+  country: string;
+};
+
+export type OrderItem = {
+  product_id: string;
+  name: string;
+  image?: string | null;
+  brand?: string | null;
+  quantity: number;
+  price: number;
+  totalPrice: number;
+};
+
+export type Order = {
+  _id: string;
+  user_id: string;
+  orderNumber: string;
+  items: OrderItem[];
+  shippingAddress: ShippingAddress;
+  paymentMethod: string;
+  paymentStatus: string;
+  orderStatus: string;
+  subtotal: number;
+  shippingFee: number;
+  tax: number;
+  discount: number;
+  totalAmount: number;
+  deliveredAt?: string | null;
+  cancelledAt?: string | null;
+  createdAt: string;
+};
+
+export type Review = {
+  _id: string;
+  user_id: User | string;
+  product_id: Product | string;
+  order_id: Order | string;
+  rating: number;
+  comment: string;
+  isApproved: boolean;
+  createdAt: string;
+};
+
+export type ProductReviews = {
+  totalReviews: number;
+  averageRating: number;
+  reviews: Review[];
+};
+
+export type ApiResult<T> = {
+  success?: boolean;
+  status?: boolean;
+  message?: string;
+  token?: string;
+  user?: User;
+  total?: number;
+  data?: T;
+  errors?: string[];
+};

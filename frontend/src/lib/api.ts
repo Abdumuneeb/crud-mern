@@ -1,0 +1,154 @@
+import type {
+  ApiResult,
+  Cart,
+  Category,
+  Order,
+  Product,
+  ProductReviews,
+  Review,
+  ShippingAddress,
+  User,
+} from "./types";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+
+type RequestOptions = Omit<RequestInit, "body"> & {
+  token?: string | null;
+  body?: unknown;
+};
+
+async function request<T>(path: string, options: RequestOptions = {}) {
+  const headers = new Headers(options.headers);
+  headers.set("Content-Type", "application/json");
+
+  if (options.token) {
+    headers.set("Authorization", `Bearer ${options.token}`);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+  });
+
+  const payload = (await response.json().catch(() => ({}))) as ApiResult<T>;
+
+  if (!response.ok || payload.success === false) {
+    const details = payload.errors?.length ? `: ${payload.errors.join(", ")}` : "";
+    throw new Error(`${payload.message ?? "Request failed"}${details}`);
+  }
+
+  return payload;
+}
+
+export const api = {
+  baseUrl: API_URL,
+
+  async register(body: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+  }) {
+    return request<User>("/auth/register", { method: "POST", body });
+  },
+
+  async login(body: { email: string; password: string }) {
+    return request<User>("/auth/login", { method: "POST", body });
+  },
+
+  async profile(token: string) {
+    return request<User>("/auth/profile", { token });
+  },
+
+  async updateProfile(token: string, body: { name?: string; phone?: string }) {
+    return request<User>("/auth/profile", { method: "PUT", token, body });
+  },
+
+  async products() {
+    return request<Product[]>("/products");
+  },
+
+  async product(id: string) {
+    return request<Product>(`/products/${id}`);
+  },
+
+  async categories() {
+    return request<Category[]>("/categories");
+  },
+
+  async cart(token: string) {
+    return request<Cart>("/cart", { token });
+  },
+
+  async addToCart(token: string, productId: string, quantity: number) {
+    return request<Cart>("/cart", {
+      method: "POST",
+      token,
+      body: { product_id: productId, quantity },
+    });
+  },
+
+  async updateCartItem(token: string, productId: string, quantity: number) {
+    return request<Cart>(`/cart/${productId}`, {
+      method: "PUT",
+      token,
+      body: { quantity },
+    });
+  },
+
+  async removeCartItem(token: string, productId: string) {
+    return request<Cart>(`/cart/${productId}`, { method: "DELETE", token });
+  },
+
+  async clearCart(token: string) {
+    return request<Cart>("/cart", { method: "DELETE", token });
+  },
+
+  async createOrder(
+    token: string,
+    body: { shippingAddress: ShippingAddress; paymentMethod: "COD" },
+  ) {
+    return request<Order>("/orders", { method: "POST", token, body });
+  },
+
+  async myOrders(token: string) {
+    return request<Order[]>("/orders/my-orders", { token });
+  },
+
+  async cancelOrder(token: string, orderId: string) {
+    return request<Order>(`/orders/${orderId}/cancel`, { method: "PUT", token });
+  },
+
+  async productReviews(productId: string) {
+    return request<ProductReviews>(`/reviews/product/${productId}`);
+  },
+
+  async myReviews(token: string) {
+    return request<Review[]>("/reviews/my-reviews", { token });
+  },
+
+  async createReview(
+    token: string,
+    body: { product_id: string; order_id: string; rating: number; comment: string },
+  ) {
+    return request<Review>("/reviews", { method: "POST", token, body });
+  },
+
+  async updateReview(
+    token: string,
+    reviewId: string,
+    body: { rating?: number; comment?: string },
+  ) {
+    return request<Review>(`/reviews/${reviewId}`, { method: "PUT", token, body });
+  },
+
+  async deleteReview(token: string, reviewId: string) {
+    return request<Review>(`/reviews/${reviewId}`, { method: "DELETE", token });
+  },
+};
+
+export function productFromCart(item: { product_id: Product | string }) {
+  return typeof item.product_id === "string" ? null : item.product_id;
+}
