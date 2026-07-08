@@ -1,0 +1,12 @@
+
+> frontend@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.10 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.50.47:3000
+✓ Ready in 850ms
+Creating turbopack project { dir: 'D:\\mern-crud\\frontend', testMode: true }
+
+ GET / 200 in 3.0s (next.js: 2.8s, application-code: 218ms)
+[?25h
