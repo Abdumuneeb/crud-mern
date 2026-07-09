@@ -8,6 +8,8 @@ import type {
   Review,
   ShippingAddress,
   User,
+  Wishlist,
+  WishlistToggleResult,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
@@ -106,6 +108,33 @@ export const api = {
     return request<Cart>("/cart", { method: "DELETE", token });
   },
 
+  async wishlist(token: string) {
+    return request<Wishlist>("/wishlist", { token });
+  },
+
+  async addToWishlist(token: string, productId: string) {
+    return request<Wishlist>(`/wishlist/${productId}`, { method: "POST", token });
+  },
+
+  async removeFromWishlist(token: string, productId: string) {
+    return request<Wishlist>(`/wishlist/${productId}`, { method: "DELETE", token });
+  },
+
+  async clearWishlist(token: string) {
+    return request<Wishlist>("/wishlist", { method: "DELETE", token });
+  },
+
+  async checkWishlist(token: string, productId: string) {
+    return request<{ isInWishlist: boolean }>(`/wishlist/check/${productId}`, { token });
+  },
+
+  async toggleWishlist(token: string, productId: string) {
+    return request<WishlistToggleResult>(`/wishlist/toggle/${productId}`, {
+      method: "POST",
+      token,
+    });
+  },
+
   async createOrder(
     token: string,
     body: { shippingAddress: ShippingAddress; paymentMethod: "COD" },
@@ -151,4 +180,12 @@ export const api = {
 
 export function productFromCart(item: { product_id: Product | string }) {
   return typeof item.product_id === "string" ? null : item.product_id;
+}
+
+export function productFromWishlist(product: Product | string) {
+  return typeof product === "string" ? null : product;
+}
+
+export function isMongoObjectId(value: string) {
+  return /^[a-f\d]{24}$/i.test(value);
 }

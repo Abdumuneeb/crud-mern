@@ -2,6 +2,8 @@
 
 import AddShoppingCartRounded from "@mui/icons-material/AddShoppingCartRounded";
 import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
+import FavoriteRounded from "@mui/icons-material/FavoriteRounded";
+import FavoriteBorderRounded from "@mui/icons-material/FavoriteBorderRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
 import {
   Box,
@@ -10,16 +12,17 @@ import {
   CardContent,
   CardMedia,
   Chip,
+  IconButton,
   Rating,
   Stack,
   Typography,
 } from "@mui/material";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, isMongoObjectId } from "@/lib/api";
 import { currency, getCategoryName, getCategorySlug } from "@/lib/catalog";
 import type { Product } from "@/lib/types";
 import AuthDialog from "./auth-dialog";
@@ -29,10 +32,29 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   const queryClient = useQueryClient();
   const [authOpen, setAuthOpen] = useState(false);
   const rating = 4 + ((index % 5) * 0.2);
+  const token = session?.accessToken;
+  const canUseWishlist = isMongoObjectId(product._id);
+
+  const { data: wishlistRes } = useQuery({
+    queryKey: ["wishlist", token],
+    queryFn: () => api.wishlist(token!),
+    enabled: Boolean(token),
+  });
+
+  const isWishlisted =
+    wishlistRes?.data?.products?.some((item) => {
+      const id = typeof item === "string" ? item : item._id;
+      return id === product._id;
+    }) ?? false;
 
   const addMutation = useMutation({
     mutationFn: () => api.addToCart(session!.accessToken!, product._id, 1),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
+  });
+
+  const wishlistMutation = useMutation({
+    mutationFn: () => api.toggleWishlist(token!, product._id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
   });
 
   return (
@@ -67,6 +89,27 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
             size="small"
             sx={{ position: "absolute", left: 14, top: 14, bgcolor: "rgba(255,255,255,0.92)", fontWeight: 800 }}
           />
+          <IconButton
+            aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+            disabled={wishlistMutation.isPending || !canUseWishlist}
+            onClick={() => {
+              if (!token) {
+                setAuthOpen(true);
+                return;
+              }
+              wishlistMutation.mutate();
+            }}
+            sx={{
+              position: "absolute",
+              right: 14,
+              top: 14,
+              bgcolor: "rgba(255,255,255,0.92)",
+              color: isWishlisted ? "error.main" : "text.secondary",
+              "&:hover": { bgcolor: "white" },
+            }}
+          >
+            {isWishlisted ? <FavoriteRounded /> : <FavoriteBorderRounded />}
+          </IconButton>
         </Box>
         <CardContent sx={{ p: 2.3 }}>
           <Stack direction="row" sx={{ justifyContent: "space-between", gap: 2 }}>

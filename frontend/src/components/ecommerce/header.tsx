@@ -36,8 +36,14 @@ export default function Header() {
     queryFn: () => api.cart(token!),
     enabled: Boolean(token),
   });
+  const { data: wishlist } = useQuery({
+    queryKey: ["wishlist", token],
+    queryFn: () => api.wishlist(token!),
+    enabled: Boolean(token),
+  });
 
   const cartCount = cart?.data?.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+  const wishlistCount = wishlist?.data?.products?.length ?? 0;
 
   return (
     <>
@@ -105,8 +111,10 @@ export default function Header() {
               <IconButton aria-label="Search products">
                 <SearchRounded />
               </IconButton>
-              <IconButton aria-label="Wishlist" sx={{ display: { xs: "none", sm: "inline-flex" } }}>
-                <FavoriteBorderRounded />
+              <IconButton component={Link} href="/wishlist" aria-label="Wishlist" sx={{ display: { xs: "none", sm: "inline-flex" } }}>
+                <Badge badgeContent={wishlistCount} color="secondary">
+                  <FavoriteBorderRounded />
+                </Badge>
               </IconButton>
               <IconButton component={Link} href="/checkout" aria-label="Cart">
                 <Badge badgeContent={cartCount} color="secondary">

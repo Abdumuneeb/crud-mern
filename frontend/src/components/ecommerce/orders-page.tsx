@@ -107,8 +107,9 @@ export default function OrdersPage() {
         rating: values.rating,
         comment: values.comment,
       }),
-    onSuccess: () => {
+    onSuccess: (_data, values) => {
       queryClient.invalidateQueries({ queryKey: ["my-reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["product-reviews", values.productId] });
     },
   });
 

@@ -2,6 +2,7 @@ import { errorHandler, notFound } from "./middleware/error.middleware.js";
 import productRoutes from "./features/products/product.route.js";
 import categoryRoutes from "./features/category/category.route.js";
 import reviewRoutes from "./features/review/review.route.js";
+import whishListRoutes from "./features/whishList/whishList.routes.js";
 import orderRoutes from "./features/order/order.routes.js";
 import userRoutes from "./features/user/user.routes.js";
 import cartRoutes from "./features/cart/cart.routes.js";
@@ -41,6 +42,7 @@ app.use("/api/auth", userRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/wishlist", whishListRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

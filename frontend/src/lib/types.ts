@@ -43,6 +43,17 @@ export type Cart = {
   totalAmount: number;
 };
 
+export type Wishlist = {
+  _id: string;
+  user_id: string;
+  products: Array<Product | string>;
+};
+
+export type WishlistToggleResult = {
+  wishlist: Wishlist;
+  action: "added" | "removed";
+};
+
 export type ShippingAddress = {
   fullName: string;
   phone: string;
