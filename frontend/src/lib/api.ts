@@ -2,6 +2,8 @@ import type {
   ApiResult,
   Cart,
   Category,
+  ChatConversation,
+  ChatMessage,
   Order,
   Product,
   ProductReviews,
@@ -31,6 +33,36 @@ async function request<T>(path: string, options: RequestOptions = {}) {
     ...options,
     headers,
     body: options.body ? JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+  });
+
+  const payload = (await response.json().catch(() => ({}))) as ApiResult<T>;
+
+  if (!response.ok || payload.success === false) {
+    const details = payload.errors?.length ? `: ${payload.errors.join(", ")}` : "";
+    throw new Error(`${payload.message ?? "Request failed"}${details}`);
+  }
+
+  return payload;
+}
+
+async function uploadRequest<T>(
+  path: string,
+  formData: FormData,
+  token?: string | null,
+  options: Omit<RequestInit, "body"> = {},
+) {
+  const headers = new Headers(options.headers);
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    method: options.method ?? "POST",
+    headers,
+    body: formData,
     cache: "no-store",
   });
 
@@ -175,6 +207,63 @@ export const api = {
 
   async deleteReview(token: string, reviewId: string) {
     return request<Review>(`/reviews/${reviewId}`, { method: "DELETE", token });
+  },
+
+  async chatConversations(token: string, role?: string) {
+    const path = role === "admin" ? "/chats/admin/all" : "/chats/my";
+    return request<ChatConversation[]>(path, { token });
+  },
+
+  async createChatConversation(
+    token: string,
+    body: { subject?: string; order_id?: string | null } = {},
+  ) {
+    return request<ChatConversation>("/chats", { method: "POST", token, body });
+  },
+
+  async chatMessages(token: string, conversationId: string) {
+    return request<ChatMessage[]>(`/chats/${conversationId}/messages`, { token });
+  },
+
+  async sendChatMessage(
+    token: string,
+    conversationId: string,
+    body: { text?: string; attachments?: File[] },
+  ) {
+    const formData = new FormData();
+    formData.set("text", body.text ?? "");
+    body.attachments?.forEach((file) => formData.append("attachments", file));
+
+    return uploadRequest<ChatMessage>(
+      `/chats/${conversationId}/messages`,
+      formData,
+      token,
+    );
+  },
+
+  async markChatSeen(token: string, conversationId: string) {
+    return request<{ conversationId: string; seenBy: string }>(
+      `/chats/${conversationId}/seen`,
+      { method: "PUT", token },
+    );
+  },
+
+  async markChatDelivered(token: string, conversationId: string) {
+    return request<{ conversationId: string; deliveredTo: string }>(
+      `/chats/${conversationId}/delivered`,
+      { method: "PUT", token },
+    );
+  },
+
+  async chatUnreadCount(token: string) {
+    return request<{ unreadCount: number }>("/chats/unread-count", { token });
+  },
+
+  async closeChatConversation(token: string, conversationId: string) {
+    return request<ChatConversation>(`/chats/${conversationId}/close`, {
+      method: "PUT",
+      token,
+    });
   },
 };
 

@@ -31,15 +31,24 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const [authOpen, setAuthOpen] = useState(false);
-  const rating = 4 + ((index % 5) * 0.2);
   const token = session?.accessToken;
   const canUseWishlist = isMongoObjectId(product._id);
+  const canLoadReviews = isMongoObjectId(product._id);
 
   const { data: wishlistRes } = useQuery({
     queryKey: ["wishlist", token],
     queryFn: () => api.wishlist(token!),
     enabled: Boolean(token),
   });
+  const { data: reviewsRes } = useQuery({
+    queryKey: ["product-reviews", product._id],
+    queryFn: () => api.productReviews(product._id),
+    enabled: canLoadReviews,
+    staleTime: 1000 * 60,
+  });
+
+  const averageRating = reviewsRes?.data?.averageRating ?? 0;
+  const totalReviews = reviewsRes?.data?.totalReviews ?? 0;
 
   const isWishlisted =
     wishlistRes?.data?.products?.some((item) => {
@@ -124,8 +133,19 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
             </Typography>
           </Stack>
           <Stack direction="row" spacing={1} sx={{ mt: 1.5, alignItems: "center" }}>
-            <Rating value={rating} precision={0.1} readOnly size="small" icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} />
-            <Typography sx={{ color: "text.secondary", fontSize: 13 }}>{rating.toFixed(1)}</Typography>
+            <Rating
+              value={averageRating}
+              precision={0.1}
+              readOnly
+              size="small"
+              icon={<StarRounded fontSize="inherit" />}
+              emptyIcon={<StarRounded fontSize="inherit" />}
+            />
+            <Typography sx={{ color: "text.secondary", fontSize: 13 }}>
+              {totalReviews
+                ? `${averageRating.toFixed(1)} (${totalReviews})`
+                : "No reviews"}
+            </Typography>
           </Stack>
           <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
             <Button

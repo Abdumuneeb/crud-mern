@@ -109,6 +109,44 @@ export type ProductReviews = {
   reviews: Review[];
 };
 
+export type ChatAttachment = {
+  url: string;
+  filename: string;
+  mimetype: string;
+  size: number;
+  type: "image" | "pdf";
+};
+
+export type ChatConversation = {
+  _id: string;
+  user_id: User | string;
+  assigned_admin_id?: User | string | null;
+  order_id?: string | null;
+  subject: string;
+  status: "open" | "closed";
+  lastMessage?: string;
+  lastMessageBy?: User | string | null;
+  lastMessageAt?: string;
+  closedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ChatMessage = {
+  _id: string;
+  conversation_id: string;
+  sender_id: User | string;
+  senderRole: "user" | "admin";
+  messageType: "text" | "file" | "mixed";
+  text: string;
+  attachments: ChatAttachment[];
+  status: "sent" | "delivered" | "read";
+  deliveredAt?: string | null;
+  readAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type ApiResult<T> = {
   success?: boolean;
   status?: boolean;

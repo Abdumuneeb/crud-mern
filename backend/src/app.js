@@ -6,8 +6,10 @@ import whishListRoutes from "./features/whishList/whishList.routes.js";
 import orderRoutes from "./features/order/order.routes.js";
 import userRoutes from "./features/user/user.routes.js";
 import cartRoutes from "./features/cart/cart.routes.js";
+import chatRoutes from "./features/chat/chat.routes.js";
 import express from "express";
 import cors from "cors";
+import path from "path";
 
 const app = express();
 
@@ -43,6 +45,11 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/wishlist", whishListRoutes);
+app.use(
+  "/uploads/chat",
+  express.static(path.join(process.cwd(), "src/uploads/chat")),
+);
+app.use("/api/chats", chatRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

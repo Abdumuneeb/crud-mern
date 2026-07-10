@@ -1,6 +1,7 @@
 "use client";
 
 import FavoriteBorderRounded from "@mui/icons-material/FavoriteBorderRounded";
+import ChatBubbleOutlineRounded from "@mui/icons-material/ChatBubbleOutlineRounded";
 import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import LogoutRounded from "@mui/icons-material/LogoutRounded";
 import MenuRounded from "@mui/icons-material/MenuRounded";
@@ -41,9 +42,16 @@ export default function Header() {
     queryFn: () => api.wishlist(token!),
     enabled: Boolean(token),
   });
+  const { data: unread } = useQuery({
+    queryKey: ["chat-unread", token],
+    queryFn: () => api.chatUnreadCount(token!),
+    enabled: Boolean(token),
+    refetchInterval: 30000,
+  });
 
   const cartCount = cart?.data?.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
   const wishlistCount = wishlist?.data?.products?.length ?? 0;
+  const unreadCount = unread?.data?.unreadCount ?? 0;
 
   return (
     <>
@@ -105,6 +113,9 @@ export default function Header() {
               <Button component={Link} href="/orders" color="inherit">
                 Orders
               </Button>
+              <Button component={Link} href="/chat" color="inherit">
+                Chat
+              </Button>
             </Stack>
 
             <Stack direction="row" spacing={0.5} sx={{ ml: { xs: "auto", md: 1 } }}>
@@ -123,6 +134,11 @@ export default function Header() {
               </IconButton>
               <IconButton component={Link} href="/orders" aria-label="Order history">
                 <ReceiptLongRounded />
+              </IconButton>
+              <IconButton component={Link} href="/chat" aria-label="Messages">
+                <Badge badgeContent={unreadCount} color="secondary">
+                  <ChatBubbleOutlineRounded />
+                </Badge>
               </IconButton>
             </Stack>
 
