@@ -175,11 +175,6 @@ export default function ChatPage() {
       queryClient.invalidateQueries({ queryKey: ["chat-messages", token, conversationId] });
     });
 
-    socket.on("notification:new", () => {
-      queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
-      queryClient.invalidateQueries({ queryKey: ["chat-unread"] });
-    });
-
     socket.on(
       "typing:start",
       ({

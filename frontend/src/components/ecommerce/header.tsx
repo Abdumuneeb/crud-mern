@@ -26,6 +26,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import AuthDialog from "./auth-dialog";
+import NotificationSoundMenu from "./notification-sound-menu";
 
 export default function Header() {
   const { data: session } = useSession();
@@ -140,6 +141,7 @@ export default function Header() {
                   <ChatBubbleOutlineRounded />
                 </Badge>
               </IconButton>
+              {token && <NotificationSoundMenu />}
             </Stack>
 
             {session?.user ? (

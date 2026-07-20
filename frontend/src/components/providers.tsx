@@ -5,6 +5,8 @@ import { CssBaseline, ThemeProvider, createTheme } from "@mui/material";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
 import { useState } from "react";
+import ChatNotificationListener from "./chat-notification-listener";
+import { NotificationSoundProvider } from "./notification-sound-context";
 
 const theme = createTheme({
   palette: {
@@ -55,7 +57,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider theme={theme}>
             <CssBaseline />
-            {children}
+            <NotificationSoundProvider>
+              <ChatNotificationListener />
+              {children}
+            </NotificationSoundProvider>
           </ThemeProvider>
         </QueryClientProvider>
       </SessionProvider>
