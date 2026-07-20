@@ -105,7 +105,7 @@ export const getOrderById = async (userId, orderId, userRole) => {
     _id: orderId,
   };
 
-  if (userRole !== "admin") query.user_id = userId;
+  if (!["admin", "super-admin"].includes(userRole)) query.user_id = userId;
 
   const order = await Order.findOne(query).populate({
     path: "user_id",

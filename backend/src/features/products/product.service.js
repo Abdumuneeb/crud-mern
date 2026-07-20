@@ -3,11 +3,17 @@ import Category from "../category/category.model.js";
 import generateSlug from "../../shared/utils.js";
 
 export const getAllProducts = async () => {
-  return await Product.find().populate("category").sort({ createdAt: -1 });
+  const products = await Product.find({ isActive: { $ne: false } })
+    .populate({ path: "category", match: { isActive: { $ne: false } } })
+    .sort({ createdAt: -1 });
+  return products.filter((product) => product.category);
 };
 
 export const getProductById = async (id) => {
-  return await Product.findById(id).populate("category");
+  return await Product.findOne({ _id: id, isActive: { $ne: false } }).populate({
+    path: "category",
+    match: { isActive: { $ne: false } },
+  });
 };
 
 const ensureCategoryExists = async (categoryId) => {

@@ -10,6 +10,7 @@ export const createCategory = async (req, res, next) => {
     res.status(201).json({
       success: true,
       message: "Category created successfully",
+      data: Array.isArray(category) ? category[0] : category,
     });
   } catch (error) {
     next(error);

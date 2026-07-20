@@ -15,7 +15,8 @@ import {
   Typography,
 } from "@mui/material";
 import { Form, Formik } from "formik";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as Yup from "yup";
 import { api } from "@/lib/api";
@@ -42,6 +43,7 @@ export default function AuthDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState("");
 
@@ -98,6 +100,12 @@ export default function AuthDialog({
                   redirect: false,
                 });
                 if (result?.error) throw new Error("Invalid email or password");
+                const session = await getSession();
+                if (["admin", "super-admin"].includes(session?.user?.role ?? "")) {
+                  router.replace("/admin");
+                  router.refresh();
+                  return;
+                }
                 onClose();
               } catch (err) {
                 setError(err instanceof Error ? err.message : "Unable to continue");

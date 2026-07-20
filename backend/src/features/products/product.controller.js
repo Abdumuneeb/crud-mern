@@ -20,7 +20,7 @@ export const getProduct = async (req, res, next) => {
         .json({ success: false, message: "Invalid product ID" });
 
     const product = await productService.getProductById(req.params.id);
-    if (!product)
+    if (!product || !product.category)
       return res
         .status(404)
         .json({ success: false, message: "Product not found" });

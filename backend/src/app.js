@@ -7,6 +7,7 @@ import orderRoutes from "./features/order/order.routes.js";
 import userRoutes from "./features/user/user.routes.js";
 import cartRoutes from "./features/cart/cart.routes.js";
 import chatRoutes from "./features/chat/chat.routes.js";
+import adminRoutes from "./features/admin/admin.routes.js";
 import express from "express";
 import cors from "cors";
 import path from "path";
@@ -50,6 +51,7 @@ app.use(
   express.static(path.join(process.cwd(), "src/uploads/chat")),
 );
 app.use("/api/chats", chatRoutes);
+app.use("/api/admin", adminRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

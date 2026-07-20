@@ -1,5 +1,6 @@
 import type {
   ApiResult,
+  AdminAnalytics,
   Cart,
   Category,
   ChatConversation,
@@ -264,6 +265,87 @@ export const api = {
       method: "PUT",
       token,
     });
+  },
+
+  async adminAnalytics(token: string) {
+    return request<AdminAnalytics>("/admin/analytics", { token });
+  },
+
+  async adminCategories(token: string) {
+    return request<Category[]>("/admin/categories", { token });
+  },
+
+  async adminProducts(token: string) {
+    return request<Product[]>("/admin/products", { token });
+  },
+
+  async adminUsers(token: string) {
+    return request<User[]>("/admin/users", { token });
+  },
+
+  async adminCreateUser(
+    token: string,
+    body: { name: string; email: string; password: string; phone?: string; role?: string },
+  ) {
+    return request<User>("/admin/users", { method: "POST", token, body });
+  },
+
+  async adminUpdateUser(
+    token: string,
+    id: string,
+    body: { name?: string; phone?: string; role?: string; isActive?: boolean },
+  ) {
+    return request<User>(`/admin/users/${id}`, { method: "PUT", token, body });
+  },
+
+  async adminOrders(token: string) {
+    return request<Order[]>("/orders/admin/all", { token });
+  },
+
+  async adminUpdateOrderStatus(token: string, id: string, orderStatus: string) {
+    return request<Order>(`/orders/${id}/status`, {
+      method: "PUT",
+      token,
+      body: { orderStatus },
+    });
+  },
+
+  async adminCreateCategory(
+    token: string,
+    body: { name: string; description: string; isActive?: boolean },
+  ) {
+    return request<Category>("/categories", { method: "POST", token, body });
+  },
+
+  async adminUpdateCategory(
+    token: string,
+    id: string,
+    body: { name?: string; description?: string; isActive?: boolean },
+  ) {
+    return request<Category>(`/categories/${id}`, { method: "PUT", token, body });
+  },
+
+  async adminDeleteCategory(token: string, id: string) {
+    return request<Category>(`/categories/${id}`, { method: "DELETE", token });
+  },
+
+  async adminCreateProduct(
+    token: string,
+    body: Omit<Product, "_id" | "slug" | "category"> & { category: string },
+  ) {
+    return request<Product>("/products", { method: "POST", token, body });
+  },
+
+  async adminUpdateProduct(
+    token: string,
+    id: string,
+    body: Partial<Omit<Product, "_id" | "slug" | "category">> & { category?: string },
+  ) {
+    return request<Product>(`/products/${id}`, { method: "PUT", token, body });
+  },
+
+  async adminDeleteProduct(token: string, id: string) {
+    return request<Product>(`/products/${id}`, { method: "DELETE", token });
   },
 };
 

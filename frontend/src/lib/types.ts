@@ -5,6 +5,7 @@ export type User = {
   role?: string;
   phone?: string;
   isActive?: boolean;
+  createdAt?: string;
 };
 
 export type Category = {
@@ -13,6 +14,7 @@ export type Category = {
   slug: string;
   description: string;
   isActive?: boolean;
+  createdAt?: string;
 };
 
 export type Product = {
@@ -26,6 +28,8 @@ export type Product = {
   price: number;
   stock: number;
   image: string;
+  isActive?: boolean;
+  createdAt?: string;
 };
 
 export type CartItem = {
@@ -75,7 +79,7 @@ export type OrderItem = {
 
 export type Order = {
   _id: string;
-  user_id: string;
+  user_id: User | string;
   orderNumber: string;
   items: OrderItem[];
   shippingAddress: ShippingAddress;
@@ -90,6 +94,22 @@ export type Order = {
   deliveredAt?: string | null;
   cancelledAt?: string | null;
   createdAt: string;
+};
+
+export type AdminAnalytics = {
+  summary: {
+    totalUsers: number;
+    activeUsers: number;
+    totalProducts: number;
+    lowStockProducts: number;
+    totalCategories: number;
+    totalOrders: number;
+    revenue: number;
+  };
+  salesByMonth: Array<{ _id: string; revenue: number; orders: number }>;
+  ordersByStatus: Array<{ _id: string; count: number }>;
+  productsByCategory: Array<{ name: string; count: number }>;
+  recentOrders: Order[];
 };
 
 export type Review = {

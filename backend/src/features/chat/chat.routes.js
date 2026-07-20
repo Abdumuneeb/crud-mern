@@ -37,7 +37,7 @@ router.get("/my", getMyConversationsController);
 
 router.get(
   "/admin/all",
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "super-admin"),
   getAllConversationsController,
 );
 
@@ -71,7 +71,7 @@ router.put(
 
 router.put(
   "/:conversationId/close",
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "super-admin"),
   validateParams(mongoIdParamValidation),
   closeConversationController,
 );

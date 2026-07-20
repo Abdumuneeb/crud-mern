@@ -25,7 +25,7 @@ router.post("/", validate(createOrderValidation), createOrder);
 
 router.get("/my-orders", getMyOrders);
 
-router.get("/admin/all", authorizeRoles("admin"), getAllOrders);
+router.get("/admin/all", authorizeRoles("admin", "super-admin"), getAllOrders);
 
 router.get("/:id", getOrderById);
 
@@ -33,7 +33,7 @@ router.put("/:id/cancel", cancelMyOrder);
 
 router.put(
   "/:id/status",
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "super-admin"),
   validate(updateOrderStatusValidation),
   updateOrderStatus,
 );

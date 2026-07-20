@@ -19,11 +19,11 @@ export const createCategory = async (payload) => {
 };
 
 export const getAllCategories = async () => {
-  return await Category.find().sort({ createdAt: -1 });
+  return await Category.find({ isActive: { $ne: false } }).sort({ createdAt: -1 });
 };
 
 export const getCategoryById = async (id) => {
-  return await Category.findById(id);
+  return await Category.findOne({ _id: id, isActive: { $ne: false } });
 };
 
 export const updateCategory = async (id, payload) => {

@@ -7,6 +7,7 @@ import { SessionProvider } from "next-auth/react";
 import { useState } from "react";
 import ChatNotificationListener from "./chat-notification-listener";
 import { NotificationSoundProvider } from "./notification-sound-context";
+import AdminSessionRedirect from "./admin-session-redirect";
 
 const theme = createTheme({
   palette: {
@@ -54,6 +55,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <AppRouterCacheProvider>
       <SessionProvider>
+        <AdminSessionRedirect />
         <QueryClientProvider client={queryClient}>
           <ThemeProvider theme={theme}>
             <CssBaseline />
